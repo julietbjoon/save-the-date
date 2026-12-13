@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Save the Date</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #fafafa;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #18181b;
+    }
+
+    .album-card {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .cover-wrapper {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background-color: #e4e4e7;
+      margin-bottom: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .cover-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tag {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #71717a;
+      margin: 0 0 8px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .date-text {
+      font-size: 17px;
+      font-weight: 500;
+      color: #3f3f46;
+      margin: 0 0 26px;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      border: 1px solid #18181b;
+      background-color: #18181b;
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      border: 1px solid #d4d4d8;
+      background-color: #ffffff;
+      color: #18181b;
+    }
+
+    .panel {
+      display: none;
+      margin-top: 20px;
+      padding: 22px;
+      border-radius: 16px;
+      background-color: #ffffff;
+      border: 1px solid #e4e4e7;
+      text-align: left;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel-center {
+      text-align: center;
+      line-height: 1.55;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #27272a;
+    }
+
+    .field input[type="text"],
+    .field input[type="tel"],
+    .field input[type="email"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d4d4d8;
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #18181b;
+      background-color: #ffffff;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: #18181b;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 16px 0 20px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: #18181b;
+      cursor: pointer;
+    }
+
+    .back-wrap {
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: #71717a;
+      font-size: 13px;
+      text-decoration: underline;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .panel h2 {
+      font-size: 20px;
+      margin: 0 0 10px;
+    }
+
+    .panel p {
+      font-size: 14px;
+      color: #3f3f46;
+      margin: 0 0 18px;
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 14px;
+      font-size: 13px;
+      color: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="album-card">
+    <!-- Portada estilo disco (1:1) -->
+    <div class="cover-wrapper">
+      <img src="portada.jpg" alt="Save the Date">
+    </div>
+
+    <!-- Mensaje y fecha -->
+    <p class="tag">Save the Date</p>
+    <h1>Andrea &amp; Bea</h1>
+    <p class="date-text">23 de abril de 2028</p>
+
+    <!-- Botones iniciales -->
+    <div id="std-choices" class="choices">
+      <button type="button" id="btn-yes" class="btn btn-primary">Sí, planeo asistir</button>
+      <button type="button" id="btn-no" class="btn btn-secondary">Lamentablemente no puedo ir</button>
+    </div>
+
+    <!-- Formulario SÍ asiste -->
+    <form id="std-yes-form" class="panel">
+      <div class="field">
+        <label for="nombre">Nombre y apellidos *</label>
+        <input type="text" id="nombre" name="nombre" required>
+      </div>
+
+      <div class="field">
+        <label for="intolerancias">Intolerancias alimenticias o alergias</label>
+        <input type="text" id="intolerancias" name="intolerancias" placeholder="Ej. sin gluten, lactosa, ninguna...">
+      </div>
+
+      <div class="field">
+        <label for="telefono">Teléfono *</label>
+        <input type="tel" id="telefono" name="telefono" required>
+      </div>
+
+      <div class="field">
+        <label for="email">Correo electrónico *</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" name="postboda" value="Sí">
+        <span>Me sumo a la fiesta post-boda</span>
+      </label>
+
+      <button type="submit" id="submit-yes" class="btn btn-primary">Enviar confirmación</button>
+      <div class="back-wrap">
+        <button type="button" class="btn-back">Cambiar opción</button>
+      </div>
+    </form>
+
+    <!-- Formulario NO asiste -->
+    <form id="std-no-form" class="panel">
+      <div class="field">
+        <label for="nombre_no">Tu nombre *</label>
+        <input type="text" id="nombre_no" name="nombre_no" required placeholder="Ej. Lucía Pérez">
+      </div>
+
+      <button type="submit" id="submit-no" class="btn btn-secondary">Enviar respuesta</button>
+      <div class="back-wrap">
+        <button type="button" class="btn-back">Cambiar opción</button>
+      </div>
+    </form>
+
+    <!-- Agradecimiento SÍ asiste + Calendario -->
+    <div id="std-thanks-yes" class="panel panel-center">
+      <h2>¡Muchas gracias por confirmar!</h2>
+      <p>
+        Agradecemos muchísimo tu futura asistencia. Más adelante recibirás las invitaciones y más información del evento.
+      </p>
+      <button type="button" id="btn-calendar" class="btn btn-secondary">
+        Guardar evento en el calendario
+      </button>
+    </div>
+
+    <!-- Agradecimiento NO asiste -->
+    <div id="std-thanks-no" class="panel panel-center">
+      <h2>Gracias por avisarnos</h2>
+      <p style="margin-bottom:0;">
+        Sentimos mucho que no puedas acompañarnos esta vez. ¡Te tendremos muy presente!
+      </p>
+    </div>
+
+    <p id="std-error" class="error-msg">
+      Ha habido un problema al enviar la respuesta. Por favor, inténtalo de nuevo en unos segundos.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxhjYJXQtYgtZlva8QtEFUPyqG_-gYt5_6_Id4F5fspy6nGwO3b3OQtyJqqvMSGTXjH_w/exec';
+
+      const btnYes = document.getElementById('btn-yes');
+      const btnNo = document.getElementById('btn-no');
+      const backBtns = document.querySelectorAll('.btn-back');
+      const choices = document.getElementById('std-choices');
+      const yesForm = document.getElementById('std-yes-form');
+      const noForm = document.getElementById('std-no-form');
+      const thanksYes = document.getElementById('std-thanks-yes');
+      const thanksNo = document.getElementById('std-thanks-no');
+      const errorMsg = document.getElementById('std-error');
+      const submitYes = document.getElementById('submit-yes');
+      const submitNo = document.getElementById('submit-no');
+      const btnCal = document.getElementById('btn-calendar');
+
+      btnYes.addEventListener('click', function () {
+        choices.style.display = 'none';
+        noForm.style.display = 'none';
+        errorMsg.style.display = 'none';
+        yesForm.style.display = 'block';
+      });
+
+      btnNo.addEventListener('click', function () {
+        choices.style.display = 'none';
+        yesForm.style.display = 'none';
+        errorMsg.style.display = 'none';
+        noForm.style.display = 'block';
+      });
+
+      backBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          yesForm.style.display = 'none';
+          noForm.style.display = 'none';
+          errorMsg.style.display = 'none';
+          choices.style.display = 'flex';
+        });
+      });
+
+      async function sendToSheet(payload, buttonEl) {
+        const originalText = buttonEl.textContent;
+        buttonEl.disabled = true;
+        buttonEl.textContent = 'Enviando...';
+        errorMsg.style.display = 'none';
+
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          return true;
+        } catch (err) {
+          errorMsg.style.display = 'block';
+          buttonEl.disabled = false;
+          buttonEl.textContent = originalText;
+          return false;
+        }
+      }
+
+      yesForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const formData = new FormData(yesForm);
+        const payload = {
+          asistencia: 'Sí asiste',
+          nombre: (formData.get('nombre') || '').trim(),
+          intolerancias: (formData.get('intolerancias') || '').trim(),
+          telefono: (formData.get('telefono') || '').trim(),
+          email: (formData.get('email') || '').trim(),
+          postboda: formData.get('postboda') ? 'Sí' : 'No'
+        };
+
+        const ok = await sendToSheet(payload, submitYes);
+        if (ok) {
+          yesForm.style.display = 'none';
+          thanksYes.style.display = 'block';
+        }
+      });
+
+      noForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const formData = new FormData(noForm);
+        const payload = {
+          asistencia: 'No asiste',
+          nombre: (formData.get('nombre_no') || '').trim(),
+          intolerancias: '',
+          telefono: '',
+          email: '',
+          postboda: ''
+        };
+
+        const ok = await sendToSheet(payload, submitNo);
+        if (ok) {
+          noForm.style.display = 'none';
+          thanksNo.style.display = 'block';
+        }
+      });
+
+      btnCal.addEventListener('click', function () {
+        const icsContent = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Save The Date//ES',
+          'BEGIN:VEVENT',
+          'DTSTART:20280423T170000Z',
+          'DTEND:20280423T230000Z',
+          'SUMMARY:Boda - Save the Date',
+          'DESCRIPTION:¡Nos casamos! Más adelante recibirás la invitación con todos los detalles.',
+          'LOCATION:Por confirmar',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'save-the-date-boda.ics');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>
