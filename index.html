@@ -124,7 +124,7 @@
       margin-bottom: 14px;
     }
 
-    .field label {
+    .field label.field-label {
       display: block;
       font-size: 13px;
       font-weight: 500;
@@ -148,6 +148,33 @@
     .field input:focus {
       outline: none;
       border-color: #18181b;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 16px;
+      margin-top: 6px;
+    }
+
+    .radio-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .radio-option input {
+      width: 16px;
+      height: 16px;
+      accent-color: #18181b;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    #intolerancias-detalle-wrap {
+      display: none;
+      margin-top: 10px;
     }
 
     .checkbox-row {
@@ -222,22 +249,34 @@
     <!-- Formulario SÍ asiste -->
     <form id="std-yes-form" class="panel">
       <div class="field">
-        <label for="nombre">Nombre y apellidos *</label>
+        <label class="field-label" for="nombre">Nombre y apellidos *</label>
         <input type="text" id="nombre" name="nombre" required>
       </div>
 
       <div class="field">
-        <label for="intolerancias">Intolerancias alimenticias o alergias</label>
-        <input type="text" id="intolerancias" name="intolerancias" placeholder="Ej. sin gluten, lactosa, ninguna...">
+        <label class="field-label">Intolerancias alimenticias o alergias *</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="tiene_intolerancias" value="Ninguna" checked>
+            <span>Ninguna</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="tiene_intolerancias" value="Sí">
+            <span>Sí</span>
+          </label>
+        </div>
+        <div id="intolerancias-detalle-wrap">
+          <input type="text" id="intolerancias" name="intolerancias" placeholder="Indica cuál (ej. gluten, lactosa, frutos secos...)">
+        </div>
       </div>
 
       <div class="field">
-        <label for="telefono">Teléfono *</label>
+        <label class="field-label" for="telefono">Teléfono *</label>
         <input type="tel" id="telefono" name="telefono" required>
       </div>
 
       <div class="field">
-        <label for="email">Correo electrónico *</label>
+        <label class="field-label" for="email">Correo electrónico *</label>
         <input type="email" id="email" name="email" required>
       </div>
 
@@ -255,7 +294,7 @@
     <!-- Formulario NO asiste -->
     <form id="std-no-form" class="panel">
       <div class="field">
-        <label for="nombre_no">Tu nombre *</label>
+        <label class="field-label" for="nombre_no">Tu nombre *</label>
         <input type="text" id="nombre_no" name="nombre_no" required placeholder="Ej. Lucía Pérez">
       </div>
 
@@ -306,6 +345,25 @@
       const submitNo = document.getElementById('submit-no');
       const btnCal = document.getElementById('btn-calendar');
 
+      // Control mostrar/ocultar campo de texto de intolerancias
+      const radiosIntolerancias = document.querySelectorAll('input[name="tiene_intolerancias"]');
+      const detalleWrap = document.getElementById('intolerancias-detalle-wrap');
+      const detalleInput = document.getElementById('intolerancias');
+
+      radiosIntolerancias.forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          if (this.value === 'Sí') {
+            detalleWrap.style.display = 'block';
+            detalleInput.required = true;
+            detalleInput.focus();
+          } else {
+            detalleWrap.style.display = 'none';
+            detalleInput.required = false;
+            detalleInput.value = '';
+          }
+        });
+      });
+
       btnYes.addEventListener('click', function () {
         choices.style.display = 'none';
         noForm.style.display = 'none';
@@ -354,10 +412,15 @@
       yesForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         const formData = new FormData(yesForm);
+        const tieneIntol = formData.get('tiene_intolerancias');
+        const valorIntol = tieneIntol === 'Sí'
+          ? (formData.get('intolerancias') || '').trim()
+          : 'Ninguna';
+
         const payload = {
           asistencia: 'Sí asiste',
           nombre: (formData.get('nombre') || '').trim(),
-          intolerancias: (formData.get('intolerancias') || '').trim(),
+          intolerancias: valorIntol,
           telefono: (formData.get('telefono') || '').trim(),
           email: (formData.get('email') || '').trim(),
           postboda: formData.get('postboda') ? 'Sí' : 'No'
